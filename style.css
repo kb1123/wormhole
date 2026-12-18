@@ -47,8 +47,8 @@ p { margin: 0; }
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; }
 .logo {
-  width: 22px; height: 22px; fill: none; stroke: var(--ink);
-  stroke-width: 2.2; stroke-linecap: round;
+  width: 24px; height: 24px; flex: none; fill: none; stroke: var(--ink);
+  stroke-width: 2.4; stroke-linecap: round; border: 0; border-radius: 0;
 }
 .status {
   display: flex; align-items: center; gap: 8px;

@@ -305,7 +305,9 @@
     c.on('error', (e) => { console.warn(e); if (c === conn) teardown('The connection was lost.'); });
   }
 
-  async function host() {
+  let hostRetries = 0;
+  async function host(retry = false) {
+    if (!retry) hostRetries = 0;
     reset();
     show('wait');
     $('#wait-text').textContent = 'Opening a wormhole…';
@@ -327,7 +329,12 @@
     p.on('error', (e) => {
       console.warn(e);
       if (p !== peer || conn) return;
-      if (e.type === 'unavailable-id') return host();
+      if (e.type === 'unavailable-id') return host(true);
+      if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type) && hostRetries++ < 3) {
+        try { p.destroy(); } catch {}
+        peer = null;
+        return setTimeout(() => host(true), 1500 * hostRetries);
+      }
       teardown('Could not reach the pairing service. Check your connection and try again.', 'Something went wrong');
     });
   }
@@ -413,7 +420,7 @@
     e.target.value = '';
   });
   $('#close').addEventListener('click', () => teardown('You closed the wormhole.'));
-  $('#restart').addEventListener('click', host);
+  $('#restart').addEventListener('click', () => host());
 
   // Paste files from clipboard.
   document.addEventListener('paste', (e) => {
