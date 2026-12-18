@@ -98,6 +98,28 @@
     return b;
   }
 
+  /* ---------- relay config ---------- */
+  const STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+  let iceCache = null;
+  let hasRelay = false;
+  async function iceServers() {
+    if (iceCache) return iceCache;
+    const cfg = window.WORMHOLE_CONFIG || {};
+    let relay = Array.isArray(cfg.iceServers) ? cfg.iceServers.filter(Boolean) : [];
+    if (cfg.meteredApp && cfg.meteredApiKey) {
+      try {
+        const r = await fetch(`https://${cfg.meteredApp}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(cfg.meteredApiKey)}`);
+        if (r.ok) relay = relay.concat(await r.json());
+      } catch (e) { console.warn('Relay credentials failed', e); }
+    }
+    hasRelay = relay.some((s) => /turns?:/.test([].concat(s.urls || s.url).join(' ')));
+    iceCache = STUN.concat(relay);
+    return iceCache;
+  }
+  const NO_PATH = () => hasRelay
+    ? 'Your devices could not reach each other, even through the relay.'
+    : 'Your phone and computer could not reach each other directly. Put both on the same Wi-Fi, or set up a relay (see README).';
+
   /* ---------- QR ---------- */
   function renderQR(text) {
     const qr = qrcode(0, 'M');
@@ -261,7 +283,7 @@
   }
 
   /* ---------- connection lifecycle ---------- */
-  function attach(c) {
+  function attach(c, joiner = false) {
     c.on('open', () => {
       if (conn) { c.close(); return; }
       if (closing || !peer) { c.close(); return; }
@@ -273,17 +295,23 @@
       show('hole');
       keepAwake();
     });
+    c.on('iceStateChanged', (st) => {
+      if (st !== 'failed' || conn) return;
+      if (joiner) teardown(NO_PATH(), 'No connection');
+      else { c.close(); toast('A device tried to connect but could not get through'); }
+    });
     c.on('data', onData);
     c.on('close', () => { if (c === conn) teardown('The connection was lost.'); });
     c.on('error', (e) => { console.warn(e); if (c === conn) teardown('The connection was lost.'); });
   }
 
-  function host() {
+  async function host() {
     reset();
     show('wait');
     $('#wait-text').textContent = 'Opening a wormhole…';
     const id = randomId();
-    const p = peer = new Peer(id, { debug: 1 });
+    const config = { iceServers: await iceServers() };
+    const p = peer = new Peer(id, { debug: 1, config });
     p.on('open', () => {
       if (p !== peer) return;
       const link = BASE + '#' + id;
@@ -304,16 +332,17 @@
     });
   }
 
-  function join(id) {
+  async function join(id) {
     reset();
     history.replaceState(null, '', BASE);   // a refresh shouldn't try a dead link
     show('wait');
     $('#wait-text').textContent = 'Opening the wormhole…';
-    const p = peer = new Peer({ debug: 1 });
+    const config = { iceServers: await iceServers() };
+    const p = peer = new Peer({ debug: 1, config });
     const timer = setTimeout(() => {
-      if (p === peer && !conn) teardown('Could not connect. The QR code may have expired — scan a fresh one.', 'No connection');
+      if (p === peer && !conn) teardown(NO_PATH(), 'No connection');
     }, JOIN_TIMEOUT);
-    p.on('open', () => { if (p === peer) attach(p.connect(id, { reliable: true })); });
+    p.on('open', () => { if (p === peer) attach(p.connect(id, { reliable: true }), true); });
     p.on('error', (e) => {
       console.warn(e);
       if (p !== peer || conn) return;

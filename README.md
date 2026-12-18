@@ -24,7 +24,18 @@ It's a plain static site: `index.html`, `style.css`, `app.js`. GitHub Pages serv
 
 To re-theme it, edit the variables at the top of `style.css`.
 
+## Relay setup (for phones on cellular data)
+
+On the same Wi-Fi, devices connect directly. When the phone is on 5G/LTE, the carrier's network usually blocks a direct connection, so traffic has to go through a relay (TURN server). The relay only forwards encrypted bytes and can't read them.
+
+Pick one free option and fill it into `config.js`:
+
+- **Metered Open Relay** (20 GB/month free): sign up at https://www.metered.ca/tools/openrelay/, then put your app name and TURN API key in `meteredApp` / `meteredApiKey`.
+- **ExpressTURN** (1 TB/month free): sign up at https://www.expressturn.com, then paste the server, username and password into `iceServers`.
+
+`config.js` is public, so in theory someone could use up your free relay quota. For a personal tool that's low risk.
+
 ## Limits
 
-- Some strict corporate or carrier networks block WebRTC. PeerJS's TURN relay covers most of those cases, but not all.
+- Without a relay configured, a phone on cellular data usually can't connect.
 - Received files are held in memory until saved, so very large files (several GB) can exhaust a phone's memory.
