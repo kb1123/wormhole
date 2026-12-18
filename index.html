@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wormhole</title>
+  <meta name="description" content="Scan a QR code to open a temporary peer-to-peer wormhole between your phone and desktop. Send links, text and files. Nothing is stored.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23111' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23111'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><span class="logo" aria-hidden="true"></span>wormhole</div>
+    <div id="status" class="status" hidden><span class="dot"></span><span id="status-text"></span></div>
+  </header>
+
+  <main>
+    <!-- Desktop: show QR -->
+    <section id="view-host" class="view" hidden>
+      <div class="card qr-card">
+        <div id="qr" class="qr" aria-label="QR code to open the wormhole"></div>
+        <h1>Scan with your phone</h1>
+        <p class="muted">Opens a private, temporary link between the two devices. Nothing is stored.</p>
+        <button id="copy-link" class="link-chip" type="button" title="Copy link"></button>
+      </div>
+    </section>
+
+    <!-- Connecting -->
+    <section id="view-wait" class="view center" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="wait-text" class="muted">Connecting…</p>
+    </section>
+
+    <!-- Connected -->
+    <section id="view-hole" class="view" hidden>
+      <form id="composer" class="composer" autocomplete="off">
+        <textarea id="input" rows="1" placeholder="Paste a link or type a message"></textarea>
+        <div class="composer-actions">
+          <label class="btn ghost" title="Send files">
+            <input id="file-input" type="file" multiple hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.6 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>
+            <span>File</span>
+          </label>
+          <button class="btn primary" type="submit">Send</button>
+        </div>
+      </form>
+      <p class="hint muted desktop-only">Drop or paste files anywhere on this page.</p>
+      <ol id="feed" class="feed" aria-live="polite"></ol>
+      <p id="empty" class="empty muted">Anything you send shows up on the other device right away.</p>
+      <button id="close" class="btn danger wide" type="button">Close wormhole</button>
+    </section>
+
+    <!-- Closed -->
+    <section id="view-closed" class="view center" hidden>
+      <div class="closed-mark" aria-hidden="true"></div>
+      <h1 id="closed-title">Wormhole closed</h1>
+      <p id="closed-text" class="muted">Everything that went through it is gone.</p>
+      <button id="restart" class="btn primary" type="button">Open a new wormhole</button>
+    </section>
+  </main>
+
+  <div id="drop" class="drop" hidden><div>Drop to send</div></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
