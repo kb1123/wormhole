@@ -47,11 +47,8 @@ p { margin: 0; }
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; }
 .logo {
-  width: 18px; height: 18px; border-radius: 50%;
-  border: 3.5px solid var(--ink); position: relative;
-}
-.logo::after {
-  content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--ink);
+  width: 22px; height: 22px; fill: none; stroke: var(--ink);
+  stroke-width: 2.2; stroke-linecap: round;
 }
 .status {
   display: flex; align-items: center; gap: 8px;
