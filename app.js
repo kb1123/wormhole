@@ -136,11 +136,11 @@
     const ok = await relayWorks().catch(() => null);
     const t = $('#closed-text');
     if (ok === false) t.textContent = 'The relay server refused this device or could not be reached. Its login in config.js may have changed or expired.';
-    else if (ok === true) t.textContent = 'The relay is working on this device, so the problem is likely on the other device or its network.';
+    else if (ok === true) t.textContent = 'Your network may be blocking devices from reaching each other. On Wi-Fi? Then, switch your phone to mobile data and scan a fresh code.';
   }
   const NO_PATH = () => hasRelay
-    ? 'Your devices could not reach each other, even through the relay.'
-    : 'Your phone and computer could not reach each other directly. Put both on the same Wi-Fi, or set up a relay (see README).';
+    ? 'Your devices could not reach each other. On Wi-Fi? Then, switch your phone to mobile data and scan a fresh code.'
+    : 'Your phone and computer could not reach each other directly. Switch your phone to mobile data, or set up a relay (see README).';
 
   /* ---------- QR ---------- */
   function renderQR(text) {
