@@ -116,6 +116,28 @@
     iceCache = STUN.concat(relay);
     return iceCache;
   }
+  // Ask the relay for an address on its own. No relay candidate means the
+  // relay rejected the login or is unreachable from this network.
+  async function relayWorks() {
+    const relays = (iceCache || []).filter((s) => /turns?:/.test([].concat(s.urls || s.url).join(' ')));
+    if (!relays.length) return null;
+    const pc = new RTCPeerConnection({ iceServers: relays, iceTransportPolicy: 'relay' });
+    pc.createDataChannel('probe');
+    const found = new Promise((res) => {
+      pc.onicecandidate = (e) => { if (e.candidate && / relay /.test(e.candidate.candidate)) res(true); if (!e.candidate) res(false); };
+      setTimeout(() => res(false), 6000);
+    });
+    await pc.setLocalDescription(await pc.createOffer());
+    const ok = await found;
+    pc.close();
+    return ok;
+  }
+  async function explainFailure() {
+    const ok = await relayWorks().catch(() => null);
+    const t = $('#closed-text');
+    if (ok === false) t.textContent = 'The relay server refused this device or could not be reached. Its login in config.js may have changed or expired.';
+    else if (ok === true) t.textContent = 'The relay is working on this device, so the problem is likely on the other device or its network.';
+  }
   const NO_PATH = () => hasRelay
     ? 'Your devices could not reach each other, even through the relay.'
     : 'Your phone and computer could not reach each other directly. Put both on the same Wi-Fi, or set up a relay (see README).';
@@ -297,7 +319,7 @@
     });
     c.on('iceStateChanged', (st) => {
       if (st !== 'failed' || conn) return;
-      if (joiner) teardown(NO_PATH(), 'No connection');
+      if (joiner) { teardown(NO_PATH(), 'No connection'); if (hasRelay) explainFailure(); }
       else { c.close(); toast('A device tried to connect but could not get through'); }
     });
     c.on('data', onData);
@@ -347,7 +369,7 @@
     const config = { iceServers: await iceServers() };
     const p = peer = new Peer({ debug: 1, config });
     const timer = setTimeout(() => {
-      if (p === peer && !conn) teardown(NO_PATH(), 'No connection');
+      if (p === peer && !conn) { teardown(NO_PATH(), 'No connection'); if (hasRelay) explainFailure(); }
     }, JOIN_TIMEOUT);
     p.on('open', () => { if (p === peer) attach(p.connect(id, { reliable: true }), true); });
     p.on('error', (e) => {
