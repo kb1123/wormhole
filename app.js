@@ -136,10 +136,10 @@
     const ok = await relayWorks().catch(() => null);
     const t = $('#closed-text');
     if (ok === false) t.textContent = 'The relay server refused this device or could not be reached. Its login in config.js may have changed or expired.';
-    else if (ok === true) t.textContent = 'Your network may be blocking devices from reaching each other. On Wi-Fi? Switch your phone to mobile data and scan a fresh code.';
+    else if (ok === true) t.textContent = 'Your network may be blocking devices from reaching each other.';
   }
   const NO_PATH = () => hasRelay
-    ? 'Your devices could not reach each other. On Wi-Fi? Switch your phone to mobile data and scan a fresh code.'
+    ? 'Your devices could not reach each other.'
     : 'Your phone and computer could not reach each other directly. Switch your phone to mobile data, or set up a relay (see README).';
 
   /* ---------- same-Wi-Fi help ---------- */
@@ -161,8 +161,11 @@
       return true;
     } catch { return false; }
   }
+  const CAMERA_TEXT = $('#local-help-text').textContent;
   function offerLocalHelp() {
-    if (lastJoinId && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $('#local-help').hidden = false;
+    if (!lastJoinId) return;
+    $('#opt-camera').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    $('#local-help').hidden = false;
   }
 
   /* ---------- QR ---------- */
@@ -435,6 +438,7 @@
     setStatus('');
     $('#local-help').hidden = true;
     $('#local-retry').hidden = false;
+    $('#local-help-text').textContent = CAMERA_TEXT;
     $('#closed-title').textContent = title;
     $('#closed-text').textContent = (text ? text + ' ' : '') + 'Everything that went through it is gone.';
     show('closed');
@@ -472,9 +476,10 @@
   $('#restart').addEventListener('click', () => host());
   $('#local-retry').addEventListener('click', async () => {
     if (await revealLocalAddress(true)) return join(lastJoinId);
-    $('#local-help-text').textContent = "Camera access wasn't allowed, so a direct Wi-Fi connection isn't possible. Switch your phone to mobile data and scan a fresh code instead.";
+    $('#local-help-text').textContent = "Camera access wasn't allowed, so connecting over Wi-Fi isn't possible. Switching to mobile data still works.";
     $('#local-retry').hidden = true;
   });
+  $('#retry-data').addEventListener('click', () => join(lastJoinId));
 
   // Paste files from clipboard.
   document.addEventListener('paste', (e) => {
