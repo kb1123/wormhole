@@ -142,7 +142,11 @@ main { max-width: 600px; margin: 0 auto; padding: 8px 20px 40px; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 .closed-mark { width: 44px; height: 44px; border-radius: 50%; border: 3px dashed var(--line); margin-bottom: 8px; }
-#view-closed .btn { margin-top: 18px; }
+#view-closed > .btn { margin-top: 18px; }
+.local-help { text-align: left; max-width: 400px; padding: 16px 18px; margin-top: 14px; }
+.local-help h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.local-help p { font-size: 14px; }
+.local-help .btn { margin-top: 12px; }
 
 .drop {
   position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;

@@ -142,6 +142,29 @@
     ? 'Your devices could not reach each other. On Wi-Fi? Switch your phone to mobile data and scan a fresh code.'
     : 'Your phone and computer could not reach each other directly. Switch your phone to mobile data, or set up a relay (see README).';
 
+  /* ---------- same-Wi-Fi help ---------- */
+  // Browsers hide local IP addresses (behind random .local names) unless the
+  // page has camera/mic permission. With it, devices on one Wi-Fi can connect directly.
+  let lastJoinId = null;
+  async function revealLocalAddress(ask) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+    if (!ask) {
+      // Only reuse a permission the user already gave; never prompt unasked.
+      try {
+        const st = await navigator.permissions.query({ name: 'camera' });
+        if (st.state !== 'granted') return false;
+      } catch { return false; }
+    }
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: true });
+      s.getTracks().forEach((t) => t.stop());
+      return true;
+    } catch { return false; }
+  }
+  function offerLocalHelp() {
+    if (lastJoinId && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $('#local-help').hidden = false;
+  }
+
   /* ---------- QR ---------- */
   function renderQR(text) {
     const qr = qrcode(0, 'M');
@@ -319,7 +342,7 @@
     });
     c.on('iceStateChanged', (st) => {
       if (st !== 'failed' || conn) return;
-      if (joiner) { teardown(NO_PATH(), 'No connection'); if (hasRelay) explainFailure(); }
+      if (joiner) { teardown(NO_PATH(), 'No connection'); offerLocalHelp(); if (hasRelay) explainFailure(); }
       else { c.close(); toast('A device tried to connect but could not get through'); }
     });
     c.on('data', onData);
@@ -366,10 +389,12 @@
     history.replaceState(null, '', BASE);   // a refresh shouldn't try a dead link
     show('wait');
     $('#wait-text').textContent = 'Opening the wormhole…';
+    lastJoinId = id;
+    await revealLocalAddress(false);
     const config = { iceServers: await iceServers() };
     const p = peer = new Peer({ debug: 1, config });
     const timer = setTimeout(() => {
-      if (p === peer && !conn) { teardown(NO_PATH(), 'No connection'); if (hasRelay) explainFailure(); }
+      if (p === peer && !conn) { teardown(NO_PATH(), 'No connection'); offerLocalHelp(); if (hasRelay) explainFailure(); }
     }, JOIN_TIMEOUT);
     p.on('open', () => { if (p === peer) attach(p.connect(id, { reliable: true }), true); });
     p.on('error', (e) => {
@@ -408,6 +433,8 @@
     sendQueue = Promise.resolve();
     if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
     setStatus('');
+    $('#local-help').hidden = true;
+    $('#local-retry').hidden = false;
     $('#closed-title').textContent = title;
     $('#closed-text').textContent = (text ? text + ' ' : '') + 'Everything that went through it is gone.';
     show('closed');
@@ -443,6 +470,11 @@
   });
   $('#close').addEventListener('click', () => teardown('You closed the wormhole.'));
   $('#restart').addEventListener('click', () => host());
+  $('#local-retry').addEventListener('click', async () => {
+    if (await revealLocalAddress(true)) return join(lastJoinId);
+    $('#local-help-text').textContent = "Camera access wasn't allowed, so a direct Wi-Fi connection isn't possible. Switch your phone to mobile data and scan a fresh code instead.";
+    $('#local-retry').hidden = true;
+  });
 
   // Paste files from clipboard.
   document.addEventListener('paste', (e) => {

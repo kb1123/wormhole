@@ -6,7 +6,7 @@
   <title>Wormhole</title>
   <meta name="description" content="Scan a QR code to open a temporary peer-to-peer wormhole between your phone and desktop. Send links, text and files. Nothing is stored.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a1.75 1.75 0 0 1 3.5 0a3.5 3.5 0 0 1-7 0a5.25 5.25 0 0 1 10.5 0a7 7 0 0 1-14 0' fill='none' stroke='%23111' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <header class="bar">
@@ -56,6 +56,11 @@
       <div class="closed-mark" aria-hidden="true"></div>
       <h1 id="closed-title">Wormhole closed</h1>
       <p id="closed-text" class="muted">Everything that went through it is gone.</p>
+      <div id="local-help" class="card local-help" hidden>
+        <h2>Both devices on the same Wi-Fi?</h2>
+        <p id="local-help-text" class="muted">Your browser hides this device's local network address unless the page has camera access. Allowing it lets the two devices connect directly over your Wi-Fi. The camera switches off right away, and nothing is recorded or sent.</p>
+        <button id="local-retry" class="btn ghost" type="button">Allow camera and retry</button>
+      </div>
       <button id="restart" class="btn primary" type="button">Open a new wormhole</button>
     </section>
   </main>
@@ -65,7 +70,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="config.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="config.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
